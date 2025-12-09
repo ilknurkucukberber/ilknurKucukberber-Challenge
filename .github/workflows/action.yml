@@ -15,26 +15,27 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up sui environment
-        working-directory: .
+      # Install Sui CLI from official release (docker kullanmadan)
+      - name: Install Sui CLI
         run: |
-          docker pull mysten/sui-tools:mainnet
-          docker create --name tmp_cont mysten/sui-tools:mainnet
-          docker cp tmp_cont:/usr/local/bin/sui ./sui
-          chmod +x ./sui
-          sudo mv ./sui /usr/local/bin/sui
+          wget https://github.com/MystenLabs/sui/releases/download/mainnet/sui-mainnet-x86_64-unknown-linux-gnu.tgz
+          tar -xvf sui-mainnet-x86_64-unknown-linux-gnu.tgz
+          chmod +x sui
+          sudo mv sui /usr/local/bin/sui
           sui --version
 
-      # Build the smart Contract
-      - name: Build and Test Move project
+      # Build & test Move package
+      - name: Build and test Move project
         working-directory: move
-        run: sui move build && sui move test --verbose
+        run: |
+          sui move build
+          sui move test --verbose
 
   deploy:
     needs: test
     runs-on: ubuntu-22.04
     if: github.ref == 'refs/heads/main'
-    
+
     permissions:
       contents: read
       pages: write
@@ -56,7 +57,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: ui
-        run: npm i
+        run: npm install
 
       - name: Build UI
         working-directory: ui
@@ -66,8 +67,6 @@ jobs:
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
-        with:
-          enablement: true
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
@@ -77,5 +76,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
-
