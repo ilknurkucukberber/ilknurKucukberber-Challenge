@@ -39,6 +39,17 @@ module challenge::marketplace {
         transfer::public_transfer(admin_cap, ctx.sender());
     }
 
+    // --- TESTLER İÇİN GEREKLİ EKLEMELER ---
+    #[test_only]
+    public fun test_init(ctx: &mut TxContext) {
+        init(ctx);
+    }
+
+    public fun listing_price(list_hero: &ListHero): u64 {
+        list_hero.price
+    }
+    // --------------------------------------
+
     public fun list_hero(nft: Hero, price: u64, ctx: &mut TxContext) {
         let id = object::new(ctx);
 
@@ -64,18 +75,17 @@ module challenge::marketplace {
 
         assert!(coin.value() == price, EInvalidPayment);
 
-        // --- DÜZELTME BURADA ---
         let nft_id = object::id(&nft); 
-        // -----------------------
+        let buyer = ctx.sender();
 
         transfer::public_transfer(coin, seller);
-        transfer::public_transfer(nft, ctx.sender());
+        transfer::public_transfer(nft, buyer);
 
         event::emit(HeroBought {
             id: object::uid_to_inner(&id),
-            hero_id: nft_id, // Kaydettiğimiz ID'yi kullanıyoruz
+            hero_id: nft_id,
             price,
-            buyer: ctx.sender(),
+            buyer,
         });
 
         object::delete(id);

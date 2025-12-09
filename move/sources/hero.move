@@ -40,7 +40,17 @@ module challenge::hero {
         transfer::freeze_object(metadata);
     }
 
-    public fun power(hero: &Hero): u64 {
+    // --- TESTLERİN İSTEDİĞİ OKUMA FONKSİYONLARI ---
+    
+    public fun hero_power(hero: &Hero): u64 {
         hero.power
+    }
+
+    public fun hero_name(hero: &Hero): String {
+        hero.name
+    }
+
+    public fun hero_image_url(hero: &Hero): String {
+        hero.image_url
     }
 }

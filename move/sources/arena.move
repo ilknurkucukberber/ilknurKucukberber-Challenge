@@ -42,22 +42,19 @@ module challenge::arena {
     public fun battle(hero: Hero, arena: Arena, ctx: &mut TxContext) {
         let Arena { id, warrior, owner } = arena;
 
-        // --- BURASI ÇOK ÖNEMLİ ---
-        // Objeleri göndermeden ÖNCE ID'lerini alıyoruz.
-        // Eğer bu satırlar transferden sonra olursa hata verir.
         let hero_id = object::id(&hero);
         let warrior_id = object::id(&warrior);
         let sender = ctx.sender();
-        // -------------------------
 
-        if (hero::power(&hero) > hero::power(&warrior)) {
+        // GÜÇLERİ KIYASLARKEN YENİ FONKSİYONU KULLANIYORUZ (hero_power)
+        if (hero::hero_power(&hero) > hero::hero_power(&warrior)) {
             // Hero kazanırsa
             transfer::public_transfer(warrior, sender);
             transfer::public_transfer(hero, sender);
             
             event::emit(ArenaCompleted {
-                winner: hero_id,    // Değişkeni kullanıyoruz
-                loser: warrior_id,  // Değişkeni kullanıyoruz
+                winner: hero_id,
+                loser: warrior_id,
                 ctx: sender
             });
         } else {
@@ -66,8 +63,8 @@ module challenge::arena {
             transfer::public_transfer(warrior, owner);
 
             event::emit(ArenaCompleted {
-                winner: warrior_id, // Değişkeni kullanıyoruz
-                loser: hero_id,     // Değişkeni kullanıyoruz
+                winner: warrior_id,
+                loser: hero_id,
                 ctx: sender
             });
         };
